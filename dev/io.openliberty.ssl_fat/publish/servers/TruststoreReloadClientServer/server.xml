@@ -1,0 +1,43 @@
+<!--
+    Copyright (c) 2026 IBM Corporation and others.
+    All rights reserved. This program and the accompanying materials
+    are made available under the terms of the Eclipse Public License 2.0
+    which accompanies this distribution, and is available at
+    http://www.eclipse.org/legal/epl-2.0/
+
+    SPDX-License-Identifier: EPL-2.0
+
+    Contributors:
+        IBM Corporation - initial API and implementation
+ -->
+<server>
+    <featureManager>
+        <feature>componenttest-1.0</feature>
+        <feature>servlet-3.1</feature>
+        <feature>transportSecurity-1.0</feature>
+    </featureManager>
+
+    <!-- Outbound SSL used by JSSEHelper.getSSLSocketFactory(): presents the client
+         certificate that the target server's truststore initially trusts. -->
+    <ssl id="defaultSSLConfig" keyStoreRef="clientKeyStore" trustStoreRef="clientTrustStore"
+         clientKeyAlias="default" sslProtocol="TLSv1.2"/>
+    <ssl id="user0SSLConfig" keyStoreRef="clientKeyStore" trustStoreRef="clientTrustStore"
+         clientKeyAlias="user0" sslProtocol="TLSv1.2"/>
+    <ssl id="user1SSLConfig" keyStoreRef="clientKeyStore" trustStoreRef="clientTrustStore"
+         clientKeyAlias="user1" sslProtocol="TLSv1.2"/>
+    <ssl id="admin0SSLConfig" keyStoreRef="clientKeyStore" trustStoreRef="clientTrustStore"
+         clientKeyAlias="admin0" sslProtocol="TLSv1.2"/>
+
+    <keyStore id="clientKeyStore" location="key.p12" type="PKCS12" password="passw0rd"/>
+    <keyStore id="clientTrustStore" location="trust.p12" type="PKCS12" password="passw0rd"/>
+
+    <include location="../fatTestCommon.xml"/>
+
+    <!-- Secondary ports so this server can run alongside TruststoreReloadTargetServer. -->
+    <httpEndpoint id="defaultHttpEndpoint"
+                  host="*"
+                  httpPort="${bvt.prop.HTTP_secondary}"
+                  httpsPort="${bvt.prop.HTTP_secondary.secure}"/>
+    <tcpOptions id="defaultTCPOptions" portOpenRetries="60"/>
+    <logging throttleMaxMessagesPerWindow="0"/>
+</server>

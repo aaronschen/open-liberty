@@ -15,10 +15,14 @@ bVersion=1.0
 
 src: \
   fat/src,\
-  test-applications/jssehelper/src
+  test-applications/jssehelper/src,\
+  test-applications/truststorereload/src
 
 fat.project: true
 
 -buildpath: \
   com.ibm.websphere.javaee.servlet.3.1,\
-  com.ibm.ws.ssl
+  com.ibm.ws.ssl,\
+  org.apache.httpcomponents:httpclient;version=4.5.13,\
+  org.apache.httpcomponents:httpcore;version=4.4.13,\
+  commons-logging:commons-logging;version=1.2
