@@ -129,11 +129,13 @@ public class TruststoreReloadExistingConnectionTest {
     @Before
     public void trustClient() throws Exception {
         replaceTargetTruststore(TRUSTED_TRUSTSTORE);
+        resetTargetListenerStatus();
     }
 
     @After
     public void restoreTrust() throws Exception {
         replaceTargetTruststore(TRUSTED_TRUSTSTORE);
+        resetTargetListenerStatus();
     }
 
     /** Scenario with an Apache HttpClient that pools (reuses) its connection. */
@@ -489,6 +491,12 @@ public class TruststoreReloadExistingConnectionTest {
 
         assertNotNull("The target server never reloaded its truststore (CWPKI0811I not found)",
                       targetServer.waitForStringInLogUsingMark("CWPKI0811I", 30000));
+
+        // Verify that SSLConfigChangeListener on target server was notified of the reload
+        String status = getTargetListenerStatus();
+        assertTrue("Target server listener should be notified of reload: " + status, status.contains("changed=true"));
+        assertTrue("Target server listener alias should match: " + status, status.contains("alias=defaultSSLConfig"));
+        assertTrue("Target server listener state should be 'changed': " + status, status.contains("state=changed"));
     }
 
     /** HttpClient that keeps connections pooled and never hides a closed connection by retrying. */
@@ -560,6 +568,33 @@ public class TruststoreReloadExistingConnectionTest {
                 sb.append(line);
             }
             return sb.toString();
+        } finally {
+            con.disconnect();
+        }
+    }
+
+    private static String getTargetListenerStatus() throws IOException {
+        URL url = new URL("http://localhost:" + targetServer.getHttpDefaultPort() + "/" + TARGET_APP + "/ping?op=listenerstatus");
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        con.setReadTimeout(30000);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(con.getInputStream(), "UTF-8"))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) {
+                sb.append(line);
+            }
+            return sb.toString();
+        } finally {
+            con.disconnect();
+        }
+    }
+
+    private static void resetTargetListenerStatus() throws IOException {
+        URL url = new URL("http://localhost:" + targetServer.getHttpDefaultPort() + "/" + TARGET_APP + "/ping?op=resetlistener");
+        HttpURLConnection con = (HttpURLConnection) url.openConnection();
+        con.setReadTimeout(30000);
+        try {
+            con.getResponseCode();
         } finally {
             con.disconnect();
         }
